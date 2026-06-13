@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tg_backtester</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+/* ═══════════════════════════════════════════════════════════════
+   FundedNext-Inspired Design System  ·  tg_backtester v2
+   Dark-first. All overrides scoped to body.theme-dark so the
+   original light toggle still works.
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Token layer ─────────────────────────────────────────────── */
+:root {
+  --g:          #00C896;   /* FundedNext signature green        */
+  --g-hover:    #00B080;
+  --g-glow:     rgba(0,200,150,.22);
+  --r-sm:       6px;
+  --r:          10px;
+  --r-lg:       14px;
+  --r-pill:     100px;
+}
+
+body.theme-dark {
+  --bg:         #080C14;
+  --bg-c:       #0D1424;
+  --bg-r:       #131E35;
+  --bg-i:       #0A1020;
+  --bg-h:       #182238;
+  --bd:         rgba(255,255,255,.07);
+  --bd-m:       rgba(255,255,255,.12);
+  --tx:         #DDE5F5;
+  --tx-m:       #7385A8;
+  --tx-f:       #3D4F6E;
+  --red:        #FF5050;
+  --red-d:      rgba(255,80,80,.10);
+  --amb:        #F5A623;
+  --amb-d:      rgba(245,166,35,.10);
+  --blu:        #4A90E2;
+  --blu-d:      rgba(74,144,226,.10);
+  --pur:        #9B6DFF;
+  --pur-d:      rgba(155,109,255,.10);
+  --g-d:        rgba(0,200,150,.09);
+}
+
+/* ── Base ─────────────────────────────────────────────────────── */
+body.theme-dark {
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--bg)!important;
+  color:var(--tx)!important;
+  -webkit-font-smoothing:antialiased;
+}
+body.theme-dark ::-webkit-scrollbar{width:5px;height:5px;background:transparent}
+body.theme-dark ::-webkit-scrollbar-track{background:var(--bg)}
+body.theme-dark ::-webkit-scrollbar-thumb{background:var(--bd-m);border-radius:3px}
+body.theme-dark ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2)}
+
+/* Typography */
+body.theme-dark h1,body.theme-dark h2,body.theme-dark h3,
+body.theme-dark h4,body.theme-dark h5,body.theme-dark h6,
+body.theme-dark p,body.theme-dark b,body.theme-dark strong{color:var(--tx)}
+body.theme-dark small,.theme-dark .small{color:var(--tx-m)}
+body.theme-dark label{color:var(--tx-m)}
+body.theme-dark .text-muted{color:var(--tx-m)!important}
+body.theme-dark .text-success{color:var(--g)!important}
+body.theme-dark .text-danger{color:var(--red)!important}
+body.theme-dark .text-warning{color:var(--amb)!important}
+body.theme-dark .text-primary{color:var(--blu)!important}
+body.theme-dark .text-info{color:var(--blu)!important}
+body.theme-dark .text-dark{color:var(--tx)!important}
+body.theme-dark a{color:var(--g);text-decoration:none}
+body.theme-dark a:hover{color:#00D4A8}
+body.theme-dark code{color:var(--g);background:var(--g-d);padding:1px 5px;border-radius:3px;font-size:.85em}
+body.theme-dark hr{border-color:var(--bd);opacity:1}
+body.theme-dark details summary{color:var(--tx-m);font-size:.8rem;cursor:pointer}
+body.theme-dark details summary:hover{color:var(--tx)}
+
+/* Utilities */
+body.theme-dark .bg-light{background:var(--bg-r)!important}
+body.theme-dark .bg-dark{background:var(--bg-r)!important}
+body.theme-dark .border{border-color:var(--bd)!important}
+body.theme-dark .border-top{border-top-color:var(--bd)!important}
+body.theme-dark .border-success{border-color:rgba(0,200,150,.35)!important}
+body.theme-dark .sort-ind{color:var(--g);font-size:.7em}
+body.theme-dark .progress{background:var(--bg-r)!important;height:5px!important;border-radius:3px}
+body.theme-dark .progress-bar{background:var(--g)!important}
+body.theme-dark .spinner-border{color:var(--g)!important}
+body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.7);cursor:pointer}
+body.theme-dark input[type="number"]::-webkit-inner-spin-button{filter:invert(.5)}
+body.theme-dark ::placeholder{color:var(--tx-f)!important}
+
+/* ── NAVBAR ──────────────────────────────────────────────────── */
+.fn-nav{
+  background:rgba(8,12,20,.97);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--bd);
+  padding:0 1.5rem;
+  height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;
+}
+.fn-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.fn-brand-icon{
+  width:32px;height:32px;background:var(--g-d);
+  border:1px solid rgba(0,200,150,.22);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--g);font-size:.9rem;flex-shrink:0;
+}
+.fn-brand-name{font-size:.93rem;font-weight:700;color:var(--tx);letter-spacing:-.01em}
+.fn-brand-name em{font-style:normal;color:var(--g)}
+.fn-nav-right{display:flex;align-items:center;gap:10px}
+.fn-tz-wrap{display:flex;align-items:center;gap:6px}
+.fn-tz-lbl{font-size:.68rem;color:var(--tx-m);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+
+body.theme-dark #tz-select{
+  background:var(--bg-r)!important;border:1px solid var(--bd-m)!important;
+  color:var(--tx)!important;font-size:.76rem!important;
+  border-radius:var(--r-sm)!important;padding:4px 26px 4px 8px!important;height:30px;
+}
+body.theme-dark #tz-select option{background:#131E35}
+
+body.theme-dark #health-pill{
+  font-size:.69rem;font-weight:700;padding:3px 10px;
+  border-radius:var(--r-pill);letter-spacing:.03em;
+}
+body.theme-dark #health-pill.bg-success{background:var(--g-d)!important;color:var(--g)!important;border:1px solid rgba(0,200,150,.25)}
+body.theme-dark #health-pill.bg-warning{background:var(--amb-d)!important;color:var(--amb)!important;border:1px solid rgba(245,166,35,.25)}
+body.theme-dark #health-pill.bg-danger{background:var(--red-d)!important;color:var(--red)!important;border:1px solid rgba(255,80,80,.25)}
+body.theme-dark #health-pill.bg-secondary{background:rgba(255,255,255,.05)!important;color:var(--tx-m)!important;border:1px solid var(--bd)}
+
+body.theme-dark #btn-theme{
+  background:var(--bg-r);border:1px solid var(--bd-m);border-radius:var(--r-sm);
+  color:var(--tx-m);font-size:.86rem;padding:4px 9px;cursor:pointer;line-height:1;transition:all .2s;
+}
+body.theme-dark #btn-theme:hover{border-color:var(--g);color:var(--g);background:var(--g-d)}
+
+/* ── TAB NAV ─────────────────────────────────────────────────── */
+.fn-tabnav{
+  background:var(--bg-c);
+  border-bottom:1px solid var(--bd);
+  padding:0 1.5rem;
+  position:sticky;top:58px;z-index:150;
+}
+.fn-tabnav .nav-tabs{border:none;gap:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.fn-tabnav .nav-tabs::-webkit-scrollbar{display:none}
+body.theme-dark .fn-tabnav .nav-item .nav-link{
+  background:transparent;border:none;border-radius:0;
+  color:var(--tx-m);font-size:.8rem;font-weight:500;
+  padding:14px 14px;white-space:nowrap;
+  display:flex;align-items:center;gap:7px;
+  position:relative;transition:color .15s;
+  font-family:'Inter',sans-serif;
+}
+body.theme-dark .fn-tabnav .nav-item .nav-link i{font-size:.83rem;opacity:.85}
+body.theme-dark .fn-tabnav .nav-item .nav-link::after{
+  content:'';position:absolute;bottom:-1px;left:0;right:0;
+  height:2px;background:var(--g);border-radius:2px 2px 0 0;
+  transform:scaleX(0);transition:transform .2s;
+}
+body.theme-dark .fn-tabnav .nav-item .nav-link:hover{color:var(--tx)}
+body.theme-dark .fn-tabnav .nav-item .nav-link.active{color:var(--g);background:transparent}
+body.theme-dark .fn-tabnav .nav-item .nav-link.active::after{transform:scaleX(1)}
+body.theme-dark .fn-tabnav .nav-item.ms-auto .nav-link{color:var(--tx-m)}
+
+/* ── CONTENT WRAPPER ─────────────────────────────────────────── */
+body.theme-dark .fn-main{padding:1.5rem}
+body.theme-dark .tab-content{padding-top:0}
+
+/* ── CARDS ───────────────────────────────────────────────────── */
+body.theme-dark .card{background:var(--bg-c)!important;border:1px solid var(--bd)!important;border-radius:var(--r-lg)!important;box-shadow:none!important}
+body.theme-dark .card-header{background:transparent!important;border-bottom:1px solid var(--bd)!important;padding:.85rem 1.2rem!important}
+body.theme-dark .card-body{padding:1.2rem!important}
+body.theme-dark .card-title{color:var(--tx-m)!important;font-size:.72rem!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.07em!important}
+body.theme-dark .modal-content{background:var(--bg-c)!important;border:1px solid var(--bd-m)!important;border-radius:var(--r-lg)!important}
+body.theme-dark .modal-header{border-bottom:1px solid var(--bd)!important;color:var(--tx)!important}
+body.theme-dark .modal-footer{border-top:1px solid var(--bd)!important}
+body.theme-dark .modal-title{color:var(--tx)!important;font-weight:700}
+body.theme-dark .btn-close{filter:invert(.7)}
+
+/* ── STAT CARDS ──────────────────────────────────────────────── */
+.stat-card{
+  background:var(--bg-c);border:1px solid var(--bd);border-left:none!important;
+  border-radius:var(--r-lg);padding:1rem 1.1rem;height:100%;
+  position:relative;overflow:hidden;transition:border-color .2s,transform .15s;
+}
+body.theme-dark .stat-card{background:var(--bg-c)!important;border:1px solid var(--bd)!important;border-left:none!important}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;
+  height:2px;border-radius:var(--r-lg) var(--r-lg) 0 0;
+}
+.stat-card:hover{transform:translateY(-2px)}
+body.theme-dark .stat-card:hover{border-color:var(--bd-m)!important}
+.stat-card.accent-blue::before  {background:linear-gradient(90deg,#4A90E2,transparent)}
+.stat-card.accent-green::before {background:linear-gradient(90deg,#00C896,transparent)}
+.stat-card.accent-red::before   {background:linear-gradient(90deg,#FF5050,transparent)}
+.stat-card.accent-amber::before {background:linear-gradient(90deg,#F5A623,transparent)}
+.stat-card.accent-purple::before{background:linear-gradient(90deg,#9B6DFF,transparent)}
+
+body.theme-dark .stat-card .stat-icon{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.92rem;margin-bottom:.6rem;
+}
+body.theme-dark .stat-card.accent-blue .stat-icon  {background:var(--blu-d)!important;color:var(--blu)!important}
+body.theme-dark .stat-card.accent-green .stat-icon {background:var(--g-d)!important;color:var(--g)!important}
+body.theme-dark .stat-card.accent-red .stat-icon   {background:var(--red-d)!important;color:var(--red)!important}
+body.theme-dark .stat-card.accent-amber .stat-icon {background:var(--amb-d)!important;color:var(--amb)!important}
+body.theme-dark .stat-card.accent-purple .stat-icon{background:var(--pur-d)!important;color:var(--pur)!important}
+
+.stat-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700;margin-bottom:.2rem}
+body.theme-dark .stat-label{color:var(--tx-m)!important}
+.stat-value{font-size:1.6rem;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+body.theme-dark .stat-value{color:var(--tx)!important}
+body.theme-dark .stat-value.text-success{color:var(--g)!important}
+body.theme-dark .stat-value.text-danger {color:var(--red)!important}
+
+/* ── SL / DD sections ────────────────────────────────────────── */
+body.theme-dark .sl-section{background:rgba(255,80,80,.04)!important;border:1px solid rgba(255,80,80,.14)!important;border-radius:var(--r-lg)!important}
+body.theme-dark .sl-section-title{color:var(--red)!important;font-size:.67rem!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.08em}
+body.theme-dark .sl-section .stat-card{border:1px solid rgba(255,80,80,.12)!important;background:var(--bg-c)!important}
+body.theme-dark #dd-section{background:rgba(245,166,35,.04)!important;border:1px solid rgba(245,166,35,.14)!important;border-radius:var(--r-lg)!important}
+
+/* ── FORMS ───────────────────────────────────────────────────── */
+body.theme-dark .form-control,body.theme-dark .form-select{
+  background:var(--bg-i)!important;border:1px solid var(--bd-m)!important;
+  border-radius:var(--r-sm)!important;color:var(--tx)!important;font-size:.84rem!important;
+}
+body.theme-dark .form-control:focus,body.theme-dark .form-select:focus{
+  background:var(--bg-i)!important;border-color:var(--g)!important;
+  box-shadow:0 0 0 3px var(--g-glow)!important;color:var(--tx)!important;
+}
+body.theme-dark .form-control-sm{font-size:.78rem!important}
+body.theme-dark .form-select-sm{font-size:.78rem!important}
+body.theme-dark .form-control option,body.theme-dark .form-select option{background:#131E35}
+body.theme-dark .form-label{color:var(--tx-m)!important;font-size:.77rem!important;font-weight:600!important;margin-bottom:5px!important}
+body.theme-dark .form-text{color:var(--tx-m)!important;font-size:.73rem!important}
+body.theme-dark .form-check-input{background-color:var(--bg-r)!important;border-color:var(--bd-m)!important}
+body.theme-dark .form-check-input:checked{background-color:var(--g)!important;border-color:var(--g)!important}
+body.theme-dark .form-check-label{color:var(--tx)!important;font-size:.82rem!important}
+
+/* ── BUTTONS ─────────────────────────────────────────────────── */
+body.theme-dark .btn{font-family:'Inter',sans-serif;font-weight:600;border-radius:var(--r-sm);transition:all .2s}
+body.theme-dark .btn-sm{font-size:.75rem!important}
+body.theme-dark .btn-primary{background:var(--g)!important;border-color:var(--g)!important;color:#000!important;font-weight:700!important}
+body.theme-dark .btn-primary:hover{background:var(--g-hover)!important;border-color:var(--g-hover)!important;box-shadow:0 4px 14px var(--g-glow)!important}
+body.theme-dark .btn-primary:disabled{opacity:.45!important}
+body.theme-dark .btn-success{background:var(--g)!important;border-color:var(--g)!important;color:#000!important;font-weight:700!important}
+body.theme-dark .btn-success:hover{background:var(--g-hover)!important;box-shadow:0 4px 14px var(--g-glow)!important}
+body.theme-dark .btn-danger{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+body.theme-dark .btn-warning{background:var(--amb)!important;border-color:var(--amb)!important;color:#000!important}
+body.theme-dark .btn-outline-secondary{background:transparent!important;border-color:var(--bd-m)!important;color:var(--tx-m)!important}
+body.theme-dark .btn-outline-secondary:hover{background:var(--bg-r)!important;border-color:rgba(255,255,255,.2)!important;color:var(--tx)!important}
+body.theme-dark .btn-outline-primary{background:transparent!important;border-color:rgba(0,200,150,.35)!important;color:var(--g)!important}
+body.theme-dark .btn-outline-primary:hover{background:var(--g-d)!important;border-color:var(--g)!important}
+body.theme-dark .btn-outline-success{background:transparent!important;border-color:rgba(0,200,150,.35)!important;color:var(--g)!important}
+body.theme-dark .btn-outline-success:hover{background:var(--g-d)!important}
+body.theme-dark .btn-outline-danger{background:transparent!important;border-color:rgba(255,80,80,.35)!important;color:var(--red)!important}
+body.theme-dark .btn-outline-danger:hover{background:var(--red-d)!important}
+body.theme-dark .btn-check:checked+.btn-outline-primary,
+body.theme-dark .btn-check:checked+.btn-outline-secondary{background:var(--g-d)!important;border-color:var(--g)!important;color:var(--g)!important}
+
+/* ── BADGES ──────────────────────────────────────────────────── */
+body.theme-dark .badge{font-size:.69rem;font-weight:700;border-radius:var(--r-sm);padding:3px 8px}
+body.theme-dark .badge.bg-primary  {background:var(--blu-d)!important;color:var(--blu)!important;border:1px solid rgba(74,144,226,.25)}
+body.theme-dark .badge.bg-secondary{background:rgba(255,255,255,.06)!important;color:var(--tx-m)!important;border:1px solid var(--bd)}
+body.theme-dark .badge.bg-success  {background:var(--g-d)!important;color:var(--g)!important;border:1px solid rgba(0,200,150,.25)}
+body.theme-dark .badge.bg-danger   {background:var(--red-d)!important;color:var(--red)!important;border:1px solid rgba(255,80,80,.25)}
+body.theme-dark .badge.bg-warning  {background:var(--amb-d)!important;color:var(--amb)!important;border:1px solid rgba(245,166,35,.25)}
+body.theme-dark .badge.bg-info     {background:var(--blu-d)!important;color:var(--blu)!important;border:1px solid rgba(74,144,226,.25)}
+body.theme-dark .badge.bg-light    {background:var(--bg-r)!important;color:var(--tx-m)!important;border:1px solid var(--bd)}
+body.theme-dark .badge.bg-dark     {background:var(--bg-r)!important;color:var(--tx)!important}
+body.theme-dark .fw-normal.badge   {font-weight:500!important}
+
+/* ── ALERTS ──────────────────────────────────────────────────── */
+body.theme-dark .alert{border-radius:var(--r)!important;font-size:.82rem}
+body.theme-dark .alert-secondary{background:rgba(255,255,255,.04)!important;border-color:var(--bd)!important;color:var(--tx-m)!important}
+body.theme-dark .alert-success  {background:rgba(0,200,150,.07)!important;border-color:rgba(0,200,150,.22)!important;color:var(--g)!important}
+body.theme-dark .alert-danger   {background:rgba(255,80,80,.07)!important;border-color:rgba(255,80,80,.22)!important;color:var(--red)!important}
+body.theme-dark .alert-warning  {background:rgba(245,166,35,.07)!important;border-color:rgba(245,166,35,.22)!important;color:var(--amb)!important}
+body.theme-dark .alert-info     {background:rgba(74,144,226,.07)!important;border-color:rgba(74,144,226,.22)!important;color:var(--blu)!important}
+
+/* ── TABLES ──────────────────────────────────────────────────── */
+body.theme-dark .table{color:var(--tx)!important;--bs-table-bg:transparent;--bs-table-hover-bg:rgba(255,255,255,.04);--bs-table-border-color:var(--bd)}
+body.theme-dark .table-light th,body.theme-dark .table thead th{background:var(--bg-r)!important;color:var(--tx-m)!important;font-size:.71rem!important;text-transform:uppercase;letter-spacing:.07em;border-color:var(--bd)!important;font-weight:700}
+body.theme-dark .table td{border-color:var(--bd)!important}
+body.theme-dark .table-hover tbody tr:hover td{background:rgba(255,255,255,.03)!important}
+
+/* ── SIGNAL BRAIN ────────────────────────────────────────────── */
+body.theme-dark #brain-input{
+  font-family:'Fira Code','Consolas','Courier New',monospace!important;
+  font-size:.77rem!important;background:#050810!important;color:#7FFFD4!important;
+  border:1px solid rgba(0,200,150,.18)!important;min-height:280px;resize:vertical;
+  border-radius:var(--r)!important;
+}
+body.theme-dark #brain-input:focus{border-color:var(--g)!important;box-shadow:0 0 0 3px var(--g-glow)!important}
+body.theme-dark .brain-count-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--g-d)!important;color:var(--g)!important;
+  border:1px solid rgba(0,200,150,.25);border-radius:var(--r-pill)!important;
+  padding:3px 12px;font-size:.79rem;font-weight:700;
+}
+body.theme-dark #brain-pattern-status{color:var(--tx-m)!important;font-size:.75rem}
+
+/* ── RUN TAB ─────────────────────────────────────────────────── */
+body.theme-dark .run-pipeline{display:flex;align-items:center;gap:0;margin:1rem 0}
+body.theme-dark .run-step{display:flex;flex-direction:column;align-items:center;gap:4px}
+body.theme-dark .run-step-circle{
+  width:36px;height:36px;border-radius:50%;border:2px solid var(--bd-m);
+  background:var(--bg-r);display:flex;align-items:center;justify-content:center;
+  font-size:.77rem;font-weight:700;color:var(--tx-f);transition:all .25s;
+}
+body.theme-dark .run-step.active .run-step-circle{border-color:var(--g)!important;background:var(--g)!important;color:#000!important;box-shadow:0 0 0 4px var(--g-glow)}
+body.theme-dark .run-step.done .run-step-circle{border-color:var(--g)!important;background:rgba(0,200,150,.14)!important;color:var(--g)!important}
+body.theme-dark .run-step-label{font-size:.67rem;color:var(--tx-f);text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+body.theme-dark .run-step.active .run-step-label{color:var(--g);font-weight:700}
+body.theme-dark .run-step.done .run-step-label{color:var(--g)}
+body.theme-dark .run-step-connector{flex:1;height:2px;background:var(--bd-m);margin-bottom:20px}
+body.theme-dark .run-step-connector.done{background:var(--g)}
+body.theme-dark .run-stage-badge{display:inline-block;padding:3px 12px;border-radius:var(--r-pill);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+body.theme-dark .run-stage-badge.idle     {background:rgba(255,255,255,.05);color:var(--tx-m)}
+body.theme-dark .run-stage-badge.running  {background:var(--blu-d);color:var(--blu);border:1px solid rgba(74,144,226,.25)}
+body.theme-dark .run-stage-badge.done     {background:var(--g-d);color:var(--g);border:1px solid rgba(0,200,150,.25)}
+body.theme-dark .run-stage-badge.error    {background:var(--red-d);color:var(--red);border:1px solid rgba(255,80,80,.25)}
+body.theme-dark .run-stage-badge.cancelled{background:var(--amb-d);color:var(--amb);border:1px solid rgba(245,166,35,.25)}
+body.theme-dark .run-terminal{
+  background:#050810!important;color:#8AADCC!important;padding:.9rem!important;
+  border-radius:var(--r)!important;font-family:'Fira Code','Consolas',monospace!important;
+  font-size:.76rem!important;height:250px;overflow-y:auto;white-space:pre-wrap;
+  border:1px solid rgba(255,255,255,.05)!important;
+}
+body.theme-dark .run-done-card{
+  border:1px solid rgba(0,200,150,.28)!important;border-radius:var(--r-lg)!important;
+  padding:1.1rem!important;background:rgba(0,200,150,.04)!important;
+}
+body.theme-dark .run-idle-panel{text-align:center;padding:2.5rem 1rem;color:var(--tx-f)}
+body.theme-dark .run-idle-panel .idle-icon{font-size:2.5rem;opacity:.22}
+
+/* ── CONFIG ──────────────────────────────────────────────────── */
+body.theme-dark .cfg-layout{display:flex;gap:0;min-height:600px}
+body.theme-dark .cfg-sidebar{
+  width:182px;flex-shrink:0;border-right:1px solid var(--bd);
+  padding:.4rem 0;background:var(--bg-r);
+  border-radius:var(--r-lg) 0 0 var(--r-lg);
+}
+body.theme-dark .cfg-sidebar .nav-link{
+  color:var(--tx-m);font-size:.8rem;font-weight:500;padding:.52rem 1rem;
+  border-radius:0;display:flex;align-items:center;gap:8px;transition:all .15s;
+  font-family:'Inter',sans-serif;
+}
+body.theme-dark .cfg-sidebar .nav-link:hover{background:var(--g-d);color:var(--g)}
+body.theme-dark .cfg-sidebar .nav-link.active{background:var(--g-d);color:var(--g);border-right:2px solid var(--g)}
+body.theme-dark .cfg-content{flex:1;min-width:0;padding:1.4rem 1.6rem}
+body.theme-dark .cfg-section{display:none}
+body.theme-dark .cfg-section.active{display:block}
+body.theme-dark .cfg-section h6{color:var(--tx)!important;font-weight:700!important}
+body.theme-dark .cfg-dirty-banner{
+  position:sticky;top:116px;z-index:10;
+  background:rgba(245,166,35,.07);border-bottom:1px solid rgba(245,166,35,.22);
+  padding:.45rem 1.2rem;font-size:.8rem;color:var(--amb);
+  display:flex;align-items:center;gap:.5rem;
+}
+
+/* ── IMPORT ──────────────────────────────────────────────────── */
+body.theme-dark .import-wizard-steps{display:flex;gap:0;margin-bottom:1.4rem;align-items:center}
+body.theme-dark .import-wiz-step{display:flex;align-items:center;gap:6px;font-size:.77rem;color:var(--tx-m);white-space:nowrap}
+body.theme-dark .import-wiz-step.active{color:var(--g);font-weight:700}
+body.theme-dark .import-wiz-step.done{color:var(--g)}
+.import-wiz-num{
+  width:21px;height:21px;border-radius:50%;border:1.5px solid currentColor;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.67rem;font-weight:700;flex-shrink:0;
+}
+body.theme-dark .import-wiz-step.done .import-wiz-num{background:var(--g);border-color:var(--g);color:#000}
+.import-wiz-connector{flex:0 0 22px;height:1px;background:currentColor;align-self:center;margin:0 4px;opacity:.3}
+body.theme-dark .import-dropzone{
+  border:2px dashed var(--bd-m);border-radius:var(--r-lg);
+  padding:3rem 1rem;text-align:center;cursor:pointer;transition:all .2s;
+  color:var(--tx-m);background:rgba(255,255,255,.02);
+}
+body.theme-dark .import-dropzone:hover,body.theme-dark .import-dropzone.drag-over{
+  border-color:var(--g);background:var(--g-d);color:var(--g);
+}
+body.theme-dark .import-dropzone .drop-icon{font-size:2.2rem;margin-bottom:.6rem;opacity:.5}
+body.theme-dark .import-confirm-row{
+  display:flex;align-items:center;gap:12px;padding:.55rem 0;
+  border-bottom:1px solid var(--bd);font-size:.83rem;
+}
+body.theme-dark .import-confirm-row:last-child{border-bottom:none}
+body.theme-dark .import-confirm-label{width:96px;flex-shrink:0;font-weight:700;color:var(--tx-m);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em}
+body.theme-dark .import-confirm-value{flex:1;color:var(--tx)}
+body.theme-dark .import-lib-row{
+  display:flex;align-items:center;gap:10px;padding:.55rem .7rem;
+  border-radius:var(--r);border:1px solid var(--bd);margin-bottom:6px;
+  background:var(--bg-r);transition:border-color .15s;
+}
+body.theme-dark .import-lib-row:hover{border-color:var(--bd-m)}
+body.theme-dark .import-lib-name{font-weight:600;font-size:.82rem;color:var(--tx)}
+body.theme-dark .import-lib-detail{font-size:.73rem;color:var(--tx-m)}
+body.theme-dark .import-lib-icon{font-size:1.1rem;flex-shrink:0}
+body.theme-dark .mapping-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:.82rem}
+body.theme-dark .mapping-field-label{width:118px;flex-shrink:0;font-weight:700;font-size:.71rem;text-transform:uppercase;letter-spacing:.04em;color:var(--tx-m)}
+body.theme-dark .mapping-row select{flex:1}
+
+/* ── HISTORY ─────────────────────────────────────────────────── */
+body.theme-dark .trade-table th{user-select:none;white-space:nowrap}
+body.theme-dark .expand-row td{background:var(--bg-r)!important}
+body.theme-dark .raw-msg{
+  background:#050810;border:1px solid var(--bd);padding:.5rem;border-radius:var(--r-sm);
+  white-space:pre-wrap;font-family:'Fira Code','Consolas',monospace;font-size:.75rem;
+  color:#8AADCC;max-height:120px;overflow-y:auto;margin:.2rem 0;
+}
+body.theme-dark .pips-bar-wrap{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+body.theme-dark .pips-bar{height:4px;border-radius:2px;min-width:2px;flex-shrink:0}
+
+/* ── CHANNEL ROWS ────────────────────────────────────────────── */
+body.theme-dark .channel-row{border:1px solid var(--bd);border-radius:var(--r);padding:.55rem .7rem;margin-bottom:.5rem;background:var(--bg-r)}
+body.theme-dark .kw-tags{
+  display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:30px;
+  padding:3px 6px;border:1px solid var(--bd-m);border-radius:var(--r-sm);
+  background:var(--bg-i);cursor:text;
+}
+body.theme-dark .kw-tag{
+  display:inline-flex;align-items:center;gap:4px;background:var(--g-d);color:var(--g);
+  border:1px solid rgba(0,200,150,.22);border-radius:4px;padding:1px 8px;font-size:.75rem;white-space:nowrap;
+}
+body.theme-dark .kw-tag .kw-remove{cursor:pointer;font-size:.88rem;opacity:.7;border:none;background:none;color:inherit;padding:0}
+body.theme-dark .kw-tag .kw-remove:hover{opacity:1}
+body.theme-dark .kw-input{border:none;outline:none;background:transparent;font-size:.79rem;min-width:90px;flex:1;color:var(--tx)}
+
+/* ── SYMBOL PICKER ───────────────────────────────────────────── */
+body.theme-dark .sym-picker-dropdown{
+  position:fixed;z-index:1050;width:375px;
+  background:var(--bg-c);border:1px solid var(--bd-m);
+  border-radius:var(--r-lg);box-shadow:0 16px 48px rgba(0,0,0,.55);padding:8px;
+}
+body.theme-dark .sym-picker-list{max-height:320px;overflow-y:auto}
+body.theme-dark .sym-picker-group-row{display:flex;align-items:center;justify-content:space-between;padding:7px 8px 3px;gap:6px}
+body.theme-dark .sym-picker-group-label{font-size:.64rem;text-transform:uppercase;letter-spacing:.08em;color:var(--tx-f);font-weight:700}
+body.theme-dark .sym-picker-add-all-btn{font-size:.69rem;font-weight:700;color:var(--g);background:none;border:none;padding:0;cursor:pointer}
+body.theme-dark .sym-picker-add-all-btn:hover{text-decoration:underline}
+body.theme-dark .sym-picker-add-all-row{padding:4px 8px 7px;border-bottom:1px solid var(--bd);margin-bottom:3px}
+body.theme-dark .sym-picker-add-all-row .sym-picker-add-all-btn{font-size:.76rem}
+body.theme-dark .sym-picker-item{display:flex;align-items:baseline;gap:8px;padding:5px 8px;border-radius:var(--r-sm);cursor:pointer;transition:background .1s}
+body.theme-dark .sym-picker-item:hover{background:var(--bg-h)}
+body.theme-dark .sym-picker-item-added{opacity:.3;cursor:default}
+body.theme-dark .sym-picker-item-added:hover{background:transparent!important}
+body.theme-dark .sym-picker-name{font-weight:700;font-size:.82rem;flex-shrink:0;min-width:72px;color:var(--tx)}
+body.theme-dark .sym-picker-aliases{font-size:.72rem;color:var(--tx-m);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.theme-dark .sym-picker-added-badge{font-size:.63rem;background:var(--g-d);color:var(--g);border-radius:3px;padding:1px 6px;flex-shrink:0}
+
+/* ── SYMBOL TABLE ────────────────────────────────────────────── */
+body.theme-dark .sym-table-head{display:flex;align-items:center;gap:6px;padding:3px 4px 5px;border-bottom:1px solid var(--bd);margin-bottom:4px}
+body.theme-dark .sym-table-head span{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--tx-f)}
+body.theme-dark .sym-card{display:flex;align-items:center;gap:6px;padding:4px 4px;border-bottom:1px solid rgba(255,255,255,.04)}
+body.theme-dark .sym-card:last-child{border-bottom:none}
+.sym-table-head .sh-canonical,.sym-card .sym-name{flex:0 0 90px}
+.sym-table-head .sh-aliases,.sym-card .sym-aliases{flex:2;min-width:0}
+.sym-table-head .sh-pip,.sym-card .sym-pip{flex:0 0 82px}
+.sym-table-head .sh-mt5,.sym-card .sym-mt5{flex:1;min-width:0}
+.sym-table-head .sh-unit,.sym-card .sym-unit{flex:0 0 70px}
+.sym-table-head .sh-tick,.sym-card .sym-tick{flex:0 0 78px}
+.sym-table-head .sh-del{flex:0 0 32px}
+
+/* ── BT RULE CARDS ───────────────────────────────────────────── */
+body.theme-dark .bt-rule-card{border:1px solid var(--bd)!important;border-radius:var(--r)!important;padding:1rem!important;margin-bottom:.75rem!important;background:var(--bg-r)!important}
+
+/* ── LOG BOX (legacy) ────────────────────────────────────────── */
+body.theme-dark .log-box{background:#050810;color:#8AADCC;padding:.8rem;border-radius:var(--r-sm);font-family:'Fira Code','Consolas',monospace;font-size:.76rem;height:280px;overflow-y:auto;white-space:pre-wrap}
+
+/* ── RESPONSIVE ──────────────────────────────────────────────── */
+@media(max-width:768px){
+  body.theme-dark .fn-main{padding:.75rem}
+  body.theme-dark .fn-nav{padding:0 1rem}
+  body.theme-dark .fn-tabnav{padding:0 .5rem}
+  body.theme-dark .cfg-layout{flex-direction:column}
+  body.theme-dark .cfg-sidebar{width:100%;border-right:none;border-bottom:1px solid var(--bd)}
+}
+  </style>
+<link id="gfont-Righteous" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Bebas-Neue" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Comfortaa" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Dosis" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dosis:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Cabin" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Josefin-Sans" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Manrope" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Quicksand" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Noto-Sans" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Oswald" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Raleway" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-DM-Sans" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Ubuntu" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Arvo" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arvo:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Poppins" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Roboto" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&amp;display=swap">
+<link id="gfont-Montserrat" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&amp;display=swap">
+</head>
+<body style="font-family: Poppins; background-color: rgb(0, 0, 0)">
+
+<!-- Apply dark theme before any script loads to prevent flash -->
+<script>
+(function(){
+  var k='tg_backtester.theme';
+  if(!localStorage.getItem(k)) localStorage.setItem(k,'dark');
+  if(localStorage.getItem(k)==='dark') document.body.classList.add('theme-dark');
+})();
+</script>
+
+<!-- ═══════════════════════════════ NAVBAR ══════════════════════════════════ -->
+<nav class="fn-nav">
+  <a class="fn-brand" href="#">
+    <div class="fn-brand-icon"><i class="bi bi-activity"></i></div>
+    <span class="fn-brand-name">tg_<em>backtester</em></span>
+  </a>
+  <div class="fn-nav-right">
+    <div class="fn-tz-wrap">
+      <span class="fn-tz-lbl">TZ</span>
+      <select id="tz-select" class="form-select form-select-sm"></select>
+    </div>
+    <span id="health-pill" class="badge bg-secondary">checking…</span>
+    <button id="btn-theme" title="Toggle day/night theme" style="font-size:1rem;padding:.2rem .5rem">🌙</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ TAB NAVIGATION ══════════════════════════════ -->
+<!-- Reordered: Signal Brain → Config → Run → Import → History → Dashboard (+ Login) -->
+<div class="fn-tabnav" style="font-family: Poppins">
+  <ul class="nav nav-tabs" id="main-tabs" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-brain">PatternDIT</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-config">
+        <i class="bi bi-sliders2"></i> Config
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-run">
+        <i class="bi bi-play-circle-fill"></i> Run
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-import">
+        <i class="bi bi-box-arrow-in-down"></i> Import
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-history" style="font-family: Ubuntu">
+        <i class="bi bi-clock-history"></i> History
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dashboard" style="font-family: &quot;DM Sans&quot;">
+        <i class="bi bi-bar-chart-line-fill"></i> Dashboard
+      </button>
+    </li>
+    <li class="nav-item ms-auto">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-login" id="nav-login-btn">
+        <i class="bi bi-person-circle"></i> <span id="nav-login-label">Login</span>
+      </button>
+    </li>
+  </ul>
+</div>
+
+<div class="fn-main">
+<div class="tab-content">
+
+<!-- ════════════════════════════ SIGNAL BRAIN ════════════════════════════════ -->
+<div class="tab-pane fade show active" id="tab-brain">
+
+  <!-- Step progress bar (UX: always visible, shows where user is) -->
+  <div class="d-flex align-items-center gap-2 mb-3 p-2 bg-light border rounded small flex-wrap">
+    <span class="badge bg-primary" id="brain-step1">1 Paste</span>
+    <span class="text-muted">→</span>
+    <span class="badge bg-secondary" id="brain-step2">2 Parse</span>
+    <span class="text-muted">→</span>
+    <span class="badge bg-secondary" id="brain-step3">3 Backtest</span>
+    <span class="text-muted">→</span>
+    <span class="badge bg-secondary" id="brain-step4">4 Results</span>
+    <span class="text-muted ms-2">No Telegram API needed — paste signals directly from any source</span>
+  </div>
+
+  <div class="row g-3">
+    <!-- Input column -->
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="mb-3">
+            <label class="form-label">Channel <span class="text-muted fw-normal">— use channel's learned pattern if saved</span></label>
+            <div class="d-flex gap-2 align-items-center">
+              <select id="brain-channel" class="form-select form-select-sm flex-grow-1">
+                <option value="brain">— none (generic parse) —</option>
+              </select>
+              <button id="btn-brain-save-pattern" class="btn btn-outline-success btn-sm" disabled
+                title="After parsing, save these as example signals for the selected channel">
+                <i class="bi bi-bookmark-plus"></i> Save pattern
+              </button>
+            </div>
+            <div id="brain-pattern-status" class="small text-muted mt-1"></div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="mb-0" style="font-size:.82rem;font-weight:700">Raw Signals</h6>
+            <small class="text-muted">Blank line between each signal</small>
+          </div>
+          <textarea id="brain-input" class="form-control flex-grow-1"
+            placeholder="Paste raw signal messages here...&#10;&#10;Example:&#10;XAUUSD BUY&#10;Entry: 2315.50&#10;SL: 2305.50&#10;TP1: 2325.00&#10;TP2: 2348.00&#10;TP3: 2368.00"></textarea>
+          <div class="d-flex gap-2 mt-3" style="font-family: Poppins">
+            <button id="btn-brain-parse" class="btn btn-primary btn-sm">
+              <i class="bi bi-play-fill"></i> Parse Signals
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('brain-input').value=''">
+              <i class="bi bi-trash3"></i> Clear
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results column -->
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <span style="font-size:.82rem;font-weight:700">Parse Results</span>
+            <span id="brain-count-badge" class="brain-count-badge d-none"></span>
+          </div>
+          <div id="brain-summary" class="d-flex gap-2 align-items-center">
+            <button id="btn-brain-backtest" class="btn btn-success btn-sm d-none">
+              <i class="bi bi-play-fill"></i> Backtest These
+            </button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div id="brain-results" class="p-3 text-muted small">
+            ← Paste signals and click <b>Parse Signals</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-brain -->
+
+<!-- ════════════════════════════════ CONFIG ══════════════════════════════════ -->
+<div class="tab-pane fade" id="tab-config">
+  <!-- Dirty state banner -->
+  <div id="cfg-dirty-banner" class="cfg-dirty-banner d-none">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>Unsaved changes</span>
+    <button id="btn-config-save-banner" class="btn btn-warning btn-sm ms-2 py-0">Save now</button>
+    <button id="btn-config-discard" class="btn btn-outline-secondary btn-sm ms-1 py-0">Discard</button>
+  </div>
+
+  <div id="config-saved" class="alert alert-success d-none mt-2">Saved.</div>
+  <div id="config-error"  class="alert alert-danger  d-none mt-2"></div>
+
+  <div class="card mt-2">
+    <div class="cfg-layout">
+      <!-- Sidebar nav -->
+      <nav class="cfg-sidebar" style="font-family: Poppins">
+        <div class="nav flex-column">
+          <button class="nav-link active cfg-nav-btn" data-section="cfg-sec-telegram"><i class="bi bi-telegram"></i> Telegram</button>
+          <button class="nav-link cfg-nav-btn" data-section="cfg-sec-symbols"><i class="bi bi-currency-exchange"></i> Symbols</button>
+          <button class="nav-link cfg-nav-btn" data-section="cfg-sec-backtest"><i class="bi bi-sliders"></i> Backtest</button>
+          <button class="nav-link cfg-nav-btn" data-section="cfg-sec-ai"><i class="bi bi-robot"></i> AI Parser</button>
+          <button class="nav-link cfg-nav-btn" data-section="cfg-sec-output"><i class="bi bi-folder"></i> Output</button>
+          <button class="nav-link cfg-nav-btn" data-section="cfg-sec-advanced"><i class="bi bi-gear"></i> Advanced</button>
+        </div>
+        <div class="px-2 mt-auto pt-3 pb-2 border-top" style="margin-top:auto">
+          <button id="btn-config-reload" class="btn btn-outline-secondary btn-sm w-100 mb-1">Reload</button>
+          <button id="btn-config-save" class="btn btn-success btn-sm w-100">Save All</button>
+        </div>
+      </nav>
+
+      <!-- Sections -->
+      <div class="cfg-content">
+
+        <!-- Telegram -->
+        <div class="cfg-section active" id="cfg-sec-telegram">
+          <h6 class="fw-semibold mb-3" style="font-family: Poppins"><i class="bi bi-telegram me-2"></i>Telegram</h6>
+          <div class="row g-2 mb-2">
+            <div class="col-md-3"><label class="form-label">api_id</label>
+              <input id="cfg-api-id" type="text" class="form-control form-control-sm"></div>
+            <div class="col-md-5"><label class="form-label">api_hash</label>
+              <input id="cfg-api-hash" type="password" class="form-control form-control-sm" autocomplete="new-password"></div>
+            <div class="col-md-4"><label class="form-label">session_name</label>
+              <input id="cfg-session-name" type="text" class="form-control form-control-sm"></div>
+          </div>
+          <div class="mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label mb-0">Channels</label>
+              <button class="btn btn-outline-primary btn-sm" onclick="browseChannels()">
+                <i class="bi bi-search"></i> Browse joined channels
+              </button>
+            </div>
+            <div class="small text-muted mb-2">
+              Add channels one per line. Set <b>skip keywords</b> per channel — messages containing any keyword are skipped before parsing.
+            </div>
+            <div id="cfg-channels-list"></div>
+            <button class="btn btn-outline-secondary btn-sm mt-1" onclick="addChannelRow()">
+              <i class="bi bi-plus"></i> Add channel
+            </button>
+          </div>
+        </div>
+
+        <!-- Symbols -->
+        <div class="cfg-section" id="cfg-sec-symbols">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-semibold mb-0"><i class="bi bi-currency-exchange me-2"></i>Symbols</h6>
+            <button id="btn-add-symbol" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-lg"></i> Add symbol</button>
+          </div>
+          <div class="small text-muted mb-2">
+            Click <b>+ Add symbol</b> to pick from the library. Adjust the MT5 symbol if your broker uses a suffix (e.g. <code>XAUUSDm</code>).
+          </div>
+          <div id="cfg-symbols-body"></div>
+        </div>
+
+        <!-- Backtest -->
+        <div class="cfg-section" id="cfg-sec-backtest">
+          <h6 class="fw-semibold mb-3"><i class="bi bi-sliders me-2"></i>Backtest Rules</h6>
+          <div class="small text-muted mb-2"><span class="badge bg-secondary fw-normal">Default — fallback for unmatched symbols</span></div>
+          <div class="row g-2 mb-3">
+            <div class="col-12">
+              <label class="form-label"><b>Broker server timezone</b></label>
+              <select id="cfg-broker-tz" class="form-select form-select-sm">
+                <option value="">— None (treat MT5 times as UTC) —</option>
+              </select>
+              <div id="cfg-broker-tz-info" class="form-text mt-1" style="min-height:1.2em"></div>
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-md-2"><label class="form-label">SL pips</label>
+              <input id="cfg-sl" type="number" step="0.1" class="form-control form-control-sm"></div>
+            <div class="col-md-2"><label class="form-label">TP1 pips</label>
+              <input id="cfg-tp1" type="number" step="0.1" class="form-control form-control-sm"></div>
+            <div class="col-md-2"><label class="form-label">TP2 pips</label>
+              <input id="cfg-tp2" type="number" step="0.1" class="form-control form-control-sm"></div>
+            <div class="col-md-2"><label class="form-label">TP3 pips</label>
+              <input id="cfg-tp3" type="number" step="0.1" class="form-control form-control-sm"></div>
+            <div class="col-md-2"><label class="form-label">Timeframe</label>
+              <select id="cfg-tf" class="form-select form-select-sm">
+                <option>M1</option><option>M5</option><option>M15</option>
+                <option>M30</option><option>H1</option><option>H4</option><option>D1</option>
+              </select></div>
+            <div class="col-md-2"><label class="form-label">SL collision</label>
+              <select id="cfg-collide" class="form-select form-select-sm">
+                <option value="sl_first">sl_first</option>
+                <option value="tp_first">tp_first</option>
+              </select></div>
+          </div>
+          <div class="row g-2 mt-2">
+            <div class="col-md-3">
+              <label class="form-label">SL Source</label>
+              <select id="cfg-sl-source" class="form-select form-select-sm">
+                <option value="fixed">fixed — use SL pips above</option>
+                <option value="provider">provider — use signal's SL price</option>
+                <option value="percent">percent — % of entry (crypto)</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">SL Fallback pips</label>
+              <input id="cfg-sl-fallback" type="number" step="0.1" class="form-control form-control-sm" placeholder="80">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">TP Mode</label>
+              <select id="cfg-tp-mode" class="form-select form-select-sm">
+                <option value="fixed_pips">fixed_pips — use TP pips above</option>
+                <option value="rr">rr — Risk:Reward ratios</option>
+                <option value="percent">percent — % of entry (crypto)</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">R:R Ratios <span class="text-muted">(TP Mode = rr)</span></label>
+              <div class="d-flex gap-1">
+                <div class="text-center" style="flex:1"><div class="small text-muted">TP1</div>
+                  <input id="cfg-tp1-r" type="number" step="0.1" min="0.1" class="form-control form-control-sm text-center" placeholder="1.5"></div>
+                <div class="text-center" style="flex:1"><div class="small text-muted">TP2</div>
+                  <input id="cfg-tp2-r" type="number" step="0.1" min="0.1" class="form-control form-control-sm text-center" placeholder="3.0"></div>
+                <div class="text-center" style="flex:1"><div class="small text-muted">TP3</div>
+                  <input id="cfg-tp3-r" type="number" step="0.1" min="0.1" class="form-control form-control-sm text-center" placeholder="5.0"></div>
+              </div>
+              <div id="cfg-rr-preview" class="small text-muted mt-1"></div>
+            </div>
+          </div>
+          <div class="row g-2 mt-1" id="cfg-percent-row">
+            <div class="col-md-3">
+              <label class="form-label">SL % <span class="text-muted">(SL Source = percent)</span></label>
+              <input id="cfg-sl-pct" type="number" step="0.1" min="0" class="form-control form-control-sm" placeholder="2">
+            </div>
+            <div class="col-md-9">
+              <label class="form-label">TP % <span class="text-muted">(TP Mode = percent)</span></label>
+              <div class="d-flex gap-1">
+                <div class="text-center" style="flex:1"><div class="small text-muted">TP1 %</div>
+                  <input id="cfg-tp1-pct" type="number" step="0.1" min="0" class="form-control form-control-sm text-center" placeholder="3"></div>
+                <div class="text-center" style="flex:1"><div class="small text-muted">TP2 %</div>
+                  <input id="cfg-tp2-pct" type="number" step="0.1" min="0" class="form-control form-control-sm text-center" placeholder="5"></div>
+                <div class="text-center" style="flex:1"><div class="small text-muted">TP3 %</div>
+                  <input id="cfg-tp3-pct" type="number" step="0.1" min="0" class="form-control form-control-sm text-center" placeholder="8"></div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-2 mt-2">
+            <div class="col-md-3"><label class="form-label">max_lookforward_hours</label>
+              <input id="cfg-lookforward" type="number" class="form-control form-control-sm">
+              <div class="btn-group btn-group-sm mt-1" role="group">
+                <button type="button" class="btn btn-outline-secondary cfg-timeout-preset" data-hours="24">24h</button>
+                <button type="button" class="btn btn-outline-secondary cfg-timeout-preset" data-hours="120">120h</button>
+                <button type="button" class="btn btn-outline-secondary cfg-timeout-preset" data-hours="168">1wk</button>
+                <button type="button" class="btn btn-outline-secondary cfg-timeout-preset" data-hours="720">1mo</button>
+              </div>
+            </div>
+            <div class="col-md-3"><label class="form-label">pending_order_timeout_hours</label>
+              <input id="cfg-pendto" type="number" class="form-control form-control-sm"></div>
+          </div>
+          <hr class="my-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-semibold mb-0" style="font-size:.82rem">Per-Symbol Rule Sets</h6>
+            <button class="btn btn-outline-primary btn-sm" onclick="addBacktestRuleCard()">+ Add rule set</button>
+          </div>
+          <div class="small text-muted mb-2">Overrides default for listed symbols.</div>
+          <div id="cfg-backtest-rules-container"></div>
+        </div>
+
+        <!-- AI Parser -->
+        <div class="cfg-section" id="cfg-sec-ai">
+          <h6 class="fw-semibold mb-3"><i class="bi bi-robot me-2"></i>AI Signal Parser</h6>
+          <div class="small text-muted mb-3">
+            Set <b>one</b> key to enable AI parsing. Groq is tried first if both set. Leave both blank → regex parser.
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-md-6">
+              <label class="form-label">Groq API Key
+                <span class="text-muted">— free at <a href="https://console.groq.com" target="_blank">console.groq.com</a></span>
+              </label>
+              <input id="cfg-groq-key" type="password" class="form-control form-control-sm" placeholder="gsk_...">
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <div class="small text-muted">Model: <code>llama-3.1-8b-instant</code> (fastest, free)</div>
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label">OpenRouter API Key
+                <span class="text-muted">— free tier at <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai</a></span>
+              </label>
+              <input id="cfg-or-key" type="password" class="form-control form-control-sm" placeholder="sk-or-...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">OpenRouter model</label>
+              <input id="cfg-or-model" type="text" class="form-control form-control-sm"
+                     placeholder="meta-llama/llama-3.1-8b-instruct:free" list="or-model-list">
+              <datalist id="or-model-list">
+                <option value="meta-llama/llama-3.1-8b-instruct:free">
+                <option value="meta-llama/llama-3.3-70b-instruct:free">
+                <option value="google/gemma-3-27b-it:free">
+                <option value="mistralai/mistral-7b-instruct:free">
+                <option value="qwen/qwen2.5-7b-instruct:free">
+              </datalist>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output -->
+        <div class="cfg-section" id="cfg-sec-output">
+          <h6 class="fw-semibold mb-3"><i class="bi bi-folder me-2"></i>Output Paths</h6>
+          <div class="row g-2">
+            <div class="col-md-3"><label class="form-label">dir</label>
+              <input id="cfg-out-dir" type="text" class="form-control form-control-sm"></div>
+            <div class="col-md-3"><label class="form-label">signals_file</label>
+              <input id="cfg-out-sig" type="text" class="form-control form-control-sm"></div>
+            <div class="col-md-3"><label class="form-label">results_file</label>
+              <input id="cfg-out-res" type="text" class="form-control form-control-sm"></div>
+            <div class="col-md-3"><label class="form-label">results_csv</label>
+              <input id="cfg-out-csv" type="text" class="form-control form-control-sm"></div>
+          </div>
+        </div>
+
+        <!-- Advanced -->
+        <div class="cfg-section" id="cfg-sec-advanced">
+          <h6 class="fw-semibold mb-3"><i class="bi bi-gear me-2"></i>Advanced</h6>
+          <div class="row g-2 mb-3">
+            <div class="col-12">
+              <label class="form-label"><b>Deduplication window (minutes)</b></label>
+              <div class="d-flex align-items-center gap-2">
+                <input id="cfg-dedup-minutes" type="number" min="0" step="1"
+                       class="form-control form-control-sm" style="width:90px" value="10">
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" id="cfg-dedup-enabled" checked="">
+                  <label class="form-check-label" for="cfg-dedup-enabled">Enabled</label>
+                </div>
+              </div>
+              <div class="form-text mt-1">Skips signals from the same channel/symbol/direction within this window.</div>
+            </div>
+          </div>
+          <hr>
+          <h6 class="small fw-semibold mb-2">📂 Load Signals from File</h6>
+          <div class="small text-muted mb-2">
+            Upload a <code>.json</code> or <code>.xlsx</code> — replaces <code>signals.json</code>. Then use <b>Backtest Only</b> in Run tab.
+          </div>
+          <input type="file" id="signals-file-input" accept=".json,.xlsx" style="display:none">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button id="btn-signals-upload" class="btn btn-outline-primary btn-sm"
+              onclick="document.getElementById('signals-file-input').click()">
+              <i class="bi bi-upload"></i> Upload Signals File
+            </button>
+            <span id="signals-upload-status" class="small text-muted"></span>
+          </div>
+          <div id="signals-upload-error" class="alert alert-danger small py-2 mt-2 d-none"></div>
+          <div id="signals-upload-success" class="alert alert-success small py-2 mt-2 d-none"></div>
+        </div>
+
+      </div><!-- /cfg-content -->
+    </div><!-- /cfg-layout -->
+  </div><!-- /card -->
+</div><!-- /tab-config -->
+
+<!-- ══════════════════════════════════ RUN ═══════════════════════════════════ -->
+<div class="tab-pane fade" id="tab-run">
+  <div class="row g-3">
+    <div class="col-md-5">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title mb-3">Run options</h6>
+          <div class="mb-2">
+            <label class="form-label">Mode</label>
+            <select id="run-mode" class="form-select">
+              <option value="full">Full pipeline (scrape → parse → backtest)</option>
+              <option value="scrape-only">Scrape &amp; parse only (no backtest)</option>
+              <option value="backtest-only">Backtest only (reuse existing signals.json)</option>
+            </select>
+          </div>
+
+          <div id="run-fetch-toggle" class="mb-2">
+            <label class="form-label">Fetch by</label>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="fetch-mode" id="fetch-dates" value="dates" checked="">
+              <label class="btn btn-outline-primary" for="fetch-dates">📅 Date range</label>
+              <input type="radio" class="btn-check" name="fetch-mode" id="fetch-count" value="count">
+              <label class="btn btn-outline-primary" for="fetch-count">🔢 Signal count</label>
+            </div>
+          </div>
+
+          <div id="run-dates">
+            <div class="mb-2">
+              <label class="form-label">From <span class="run-tz-label small text-muted">(UTC date)</span></label>
+              <input type="date" id="run-since" class="form-control">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">To <span class="run-tz-label small text-muted">(UTC date)</span></label>
+              <input type="date" id="run-until" class="form-control">
+            </div>
+          </div>
+
+          <div id="run-count-panel" class="mb-2 d-none">
+            <label class="form-label">Number of signals to fetch</label>
+            <input type="number" id="run-signal-count" class="form-control" min="1" max="500" placeholder="e.g. 50">
+            <div class="btn-group btn-group-sm mt-1 w-100" role="group">
+              <button type="button" class="btn btn-outline-secondary count-preset" data-count="10">10</button>
+              <button type="button" class="btn btn-outline-secondary count-preset" data-count="20">20</button>
+              <button type="button" class="btn btn-outline-secondary count-preset" data-count="30">30</button>
+              <button type="button" class="btn btn-outline-secondary count-preset" data-count="50">50</button>
+              <button type="button" class="btn btn-outline-secondary count-preset" data-count="100">100</button>
+            </div>
+            <div class="form-text mt-1">Fetches newest messages, stops when N signals parsed.</div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Timeout window (hours) <small class="text-muted">— blank = use config</small></label>
+            <input type="number" id="run-timeout" class="form-control" placeholder="e.g. 120">
+            <div class="btn-group btn-group-sm mt-1 w-100" role="group">
+              <button type="button" class="btn btn-outline-secondary timeout-preset" data-hours="24">24h</button>
+              <button type="button" class="btn btn-outline-secondary timeout-preset" data-hours="72">72h</button>
+              <button type="button" class="btn btn-outline-secondary timeout-preset" data-hours="120">120h</button>
+              <button type="button" class="btn btn-outline-secondary timeout-preset" data-hours="168">1 wk</button>
+              <button type="button" class="btn btn-outline-secondary timeout-preset" data-hours="336">2 wk</button>
+              <button type="button" class="btn btn-outline-secondary timeout-preset" data-hours="720">1 mo</button>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Data Source</label>
+            <select id="run-data-source" class="form-select">
+              <option value="mt5">MT5 (forex, Windows terminal)</option>
+              <option value="histdata">HistData CSV (forex, local)</option>
+              <option value="ccxt">Crypto — Exchange API (CCXT/Binance futures)</option>
+              <option value="binance_csv">Crypto — Binance CSV (local, data/binance/)</option>
+            </select>
+            <div id="run-histdata-note" class="form-text mt-1 d-none">Reads from <code>data/</code> folder.</div>
+            <div id="run-binance-note" class="form-text mt-1 d-none">Reads from <code>data/binance/</code> — run <code>python download_binance.py</code> first.</div>
+            <div id="run-ccxt-note" class="form-text mt-1 d-none">Fetches candles live from the exchange API.</div>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="run-reverse">
+            <label class="form-check-label" for="run-reverse">
+              Reverse signals <span class="text-muted small">(trade opposite direction)</span>
+            </label>
+          </div>
+
+          <div id="run-channel-preview" class="small text-muted mb-2"></div>
+          <button id="btn-run" class="btn btn-primary w-100">
+            <i class="bi bi-play-fill"></i> Run
+          </button>
+          <button id="btn-stop" class="btn btn-danger w-100 mt-2 d-none">
+            <i class="bi bi-stop-fill"></i> Stop run
+          </button>
+          <div id="run-session-warning" class="alert alert-warning small mt-3 d-none">
+            No Telegram session. <a href="#" onclick="document.getElementById('nav-login-btn').click();return false;">Go to Login tab</a>
+            to authenticate, or run <code>python main.py --since YYYY-MM-DD</code> from terminal.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="card-title mb-0">Progress</h6>
+            <span id="run-stage-badge" class="run-stage-badge idle">idle</span>
+          </div>
+
+          <!-- Pipeline circles -->
+          <div class="run-pipeline mb-2" id="run-pipeline">
+            <div class="run-step" id="run-step-1">
+              <div class="run-step-circle">1</div>
+              <div class="run-step-label">Scrape</div>
+            </div>
+            <div class="run-step-connector" id="run-conn-1"></div>
+            <div class="run-step" id="run-step-2">
+              <div class="run-step-circle">2</div>
+              <div class="run-step-label">Parse</div>
+            </div>
+            <div class="run-step-connector" id="run-conn-2"></div>
+            <div class="run-step" id="run-step-3">
+              <div class="run-step-circle">3</div>
+              <div class="run-step-label">Backtest</div>
+            </div>
+            <div class="run-step-connector" id="run-conn-3"></div>
+            <div class="run-step" id="run-step-4">
+              <div class="run-step-circle">4</div>
+              <div class="run-step-label">Done</div>
+            </div>
+          </div>
+
+          <div class="progress mb-2"><div id="run-bar" class="progress-bar" style="width:0%"></div></div>
+          <div class="d-flex justify-content-between small mb-2">
+            <span id="run-stage" class="text-muted">—</span>
+            <span id="run-pct" class="text-muted">0%</span>
+          </div>
+
+          <!-- Idle -->
+          <div id="run-idle-panel" class="run-idle-panel">
+            <div class="idle-icon">▶</div>
+            <div class="mt-2 small">Configure options and click <b>Run</b></div>
+          </div>
+
+          <!-- Running -->
+          <div id="run-running-panel" class="d-none">
+            <pre id="run-log" class="run-terminal mb-0"></pre>
+            <div id="run-pip-suggestions" class="mt-2"></div>
+          </div>
+
+          <!-- Done -->
+          <div id="run-done-panel" class="d-none">
+            <div class="run-done-card">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="fs-5" style="color:var(--g)">✓</span>
+                <span class="fw-bold">Run complete</span>
+              </div>
+              <div id="run-done-summary" class="small"></div>
+              <div class="mt-2 d-flex gap-2 flex-wrap">
+                <button class="btn btn-outline-primary btn-sm" onclick="document.querySelector('[data-bs-target=\'#tab-dashboard\']').click()">
+                  <i class="bi bi-bar-chart-line"></i> View Dashboard
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" id="btn-run-again">
+                  <i class="bi bi-arrow-clockwise"></i> Run Again
+                </button>
+              </div>
+            </div>
+            <details class="mt-2">
+              <summary class="small text-muted" style="cursor:pointer">Show run log</summary>
+              <pre id="run-log-done" class="run-terminal mt-1"></pre>
+            </details>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-run -->
+
+<!-- ═════════════════════════════════ IMPORT ════════════════════════════════ -->
+<div class="tab-pane fade" id="tab-import">
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title mb-3"><i class="bi bi-box-arrow-in-down me-1"></i>Import Trade History</h6>
+
+          <!-- Wizard steps -->
+          <div class="import-wizard-steps" id="import-wiz-steps">
+            <div class="import-wiz-step active" id="imwiz-s1"><span class="import-wiz-num">1</span> Upload</div>
+            <div class="import-wiz-connector"></div>
+            <div class="import-wiz-step" id="imwiz-s2"><span class="import-wiz-num">2</span> Map Columns</div>
+            <div class="import-wiz-connector"></div>
+            <div class="import-wiz-step" id="imwiz-s3"><span class="import-wiz-num">3</span> Confirm</div>
+            <div class="import-wiz-connector"></div>
+            <div class="import-wiz-step" id="imwiz-s4"><span class="import-wiz-num">4</span> Done</div>
+          </div>
+
+          <!-- Step 1: Upload -->
+          <div id="import-step-1">
+            <p class="small text-muted mb-2">
+              Upload a CSV or XLSX with your trade history. Supported: <b>MT4/MT5</b>, <b>SignalStart</b>, <b>FX Blue</b>, or any custom format.
+            </p>
+            <div class="import-dropzone" id="import-dropzone" onclick="document.getElementById('import-file-input').click()">
+              <div class="drop-icon">📂</div>
+              <div class="fw-semibold">Drop file here or click to browse</div>
+              <div class="small mt-1">CSV or XLSX — up to 50 MB</div>
+            </div>
+            <input type="file" id="import-file-input" accept=".csv,.xlsx,.xls" style="display:none">
+            <div id="import-upload-error" class="alert alert-danger small py-2 mt-2 d-none"></div>
+          </div>
+
+          <!-- Step 2: Column Mapping -->
+          <div id="import-step-2" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <span class="badge bg-info me-1" id="import-platform-badge">—</span>
+                <span id="import-filename-label" class="small text-muted"></span>
+                <span id="import-rowcount-label" class="small text-muted ms-2"></span>
+              </div>
+              <button class="btn btn-outline-secondary btn-sm" id="btn-import-back-1"><i class="bi bi-arrow-left"></i> Back</button>
+            </div>
+            <p class="small text-muted mb-2">Match each signal field to a column from your file.</p>
+            <div id="import-mapping-rows"></div>
+            <div class="row g-2 mt-2">
+              <div class="col-md-6">
+                <label class="form-label">Channel / Source name</label>
+                <input type="text" id="import-channel-name" class="form-control form-control-sm" placeholder="e.g. MySignalProvider">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Timezone offset (hours, UTC±)</label>
+                <input type="number" id="import-tz-offset" class="form-control form-control-sm" value="0" min="-12" max="14" step="1">
+                <div class="form-text mt-1">e.g. <code>2</code> if broker times are UTC+2</div>
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-primary btn-sm" id="btn-import-confirm"><i class="bi bi-check2"></i> Preview Import</button>
+              <div class="form-check align-self-center ms-2">
+                <input class="form-check-input" type="checkbox" id="import-save-mapping">
+                <label class="form-check-label small" for="import-save-mapping">Remember column mapping for this platform</label>
+              </div>
+            </div>
+            <div id="import-mapping-error" class="alert alert-danger small py-2 mt-2 d-none"></div>
+          </div>
+
+          <!-- Step 3: Confirm -->
+          <div id="import-step-3" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="mb-0">Confirm Import</h6>
+              <button class="btn btn-outline-secondary btn-sm" id="btn-import-back-2"><i class="bi bi-arrow-left"></i> Edit mapping</button>
+            </div>
+            <div class="border rounded p-3 mb-3">
+              <div class="import-confirm-row"><span class="import-confirm-label">Platform</span><span class="import-confirm-value" id="conf-platform">—</span></div>
+              <div class="import-confirm-row"><span class="import-confirm-label">File</span><span class="import-confirm-value" id="conf-filename">—</span></div>
+              <div class="import-confirm-row"><span class="import-confirm-label">Signals</span><span class="import-confirm-value" id="conf-count">—</span></div>
+              <div class="import-confirm-row"><span class="import-confirm-label">Channel</span><span class="import-confirm-value" id="conf-channel">—</span></div>
+              <div class="import-confirm-row"><span class="import-confirm-label">Timezone</span><span class="import-confirm-value" id="conf-tz">—</span></div>
+            </div>
+            <div class="alert alert-info small py-2">
+              <i class="bi bi-info-circle me-1"></i>
+              Saving will replace the current <code>signals.json</code>. Go to <b>Run → Backtest Only</b> to backtest.
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-success" id="btn-import-save"><i class="bi bi-save"></i> Save &amp; Load Signals</button>
+            </div>
+            <div id="import-save-error" class="alert alert-danger small py-2 mt-2 d-none"></div>
+          </div>
+
+          <!-- Step 4: Done -->
+          <div id="import-step-4" class="d-none text-center py-3">
+            <div class="display-5 mb-2">✅</div>
+            <h5 style="color:var(--g);font-weight:800">Import complete!</h5>
+            <p class="text-muted small" id="import-done-msg"></p>
+            <div class="d-flex justify-content-center gap-2 mt-2">
+              <button class="btn btn-primary btn-sm" onclick="document.querySelector('[data-bs-target=\'#tab-run\']').click()">
+                <i class="bi bi-play-fill"></i> Go to Run tab
+              </button>
+              <button class="btn btn-outline-secondary btn-sm" id="btn-import-another">Import another file</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Import Library -->
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="small fw-semibold">Import Library</span>
+          <button class="btn btn-outline-secondary btn-sm" id="btn-import-lib-refresh" onclick="loadImportLibrary()">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+        <div class="card-body p-2" id="import-library-list">
+          <div class="text-muted small text-center py-3">No imports yet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-import -->
+
+<!-- ════════════════════════════════ HISTORY ════════════════════════════════ -->
+<div class="tab-pane fade" id="tab-history">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h5 class="mb-0" style="font-size:1rem;font-weight:700">Trades from latest run</h5>
+    <div class="d-flex gap-1 flex-wrap align-items-center">
+      <select id="hist-filter-symbol" class="form-select form-select-sm d-inline-block w-auto"></select>
+      <select id="hist-filter-status" class="form-select form-select-sm d-inline-block w-auto"></select>
+      <button id="btn-history-reload" class="btn btn-outline-secondary btn-sm">Reload</button>
+      <button onclick="downloadResultsCsv()" class="btn btn-outline-success btn-sm">
+        <i class="bi bi-file-earmark-arrow-down"></i> CSV
+      </button>
+      <button onclick="downloadResultsExcel()" class="btn btn-outline-success btn-sm">
+        <i class="bi bi-file-earmark-spreadsheet"></i> Excel
+      </button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover trade-table">
+      <thead>
+        <tr>
+          <th data-sort="ts">Signal time <span id="hdr-tz" class="text-muted small">(UTC)</span> <span class="sort-ind"></span></th>
+          <th data-sort="symbol">Symbol <span class="sort-ind"></span></th>
+          <th data-sort="dir">Dir <span class="sort-ind"></span></th>
+          <th data-sort="status">Status <span class="sort-ind"></span></th>
+          <th data-sort="entry" class="text-end">Entry <span class="sort-ind"></span></th>
+          <th data-sort="pips" class="text-end">P/L <span class="text-muted small">(pips)</span> <span class="sort-ind"></span></th>
+          <th data-sort="dd" class="text-end">DD <span class="text-muted small">(pips)</span> <span class="sort-ind"></span></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="trade-rows"></tbody>
+    </table>
+  </div>
+</div><!-- /tab-history -->
+
+<!-- ══════════════════════════════ DASHBOARD ═════════════════════════════════ -->
+<div class="tab-pane fade" id="tab-dashboard">
+  <div id="dash-empty" class="alert alert-secondary d-none">
+    No results yet. Configure channels in the <b>Config</b> tab, then start a run from <b>Run</b>.
+  </div>
+  <div id="dash-content" class="d-none">
+    <!-- Row 1: headline stats -->
+    <div class="row g-3">
+      <div class="col-md-3">
+        <div class="stat-card accent-blue">
+          <div class="stat-icon text-primary"><i class="bi bi-activity"></i></div>
+          <div class="stat-label">Total Signals</div>
+          <div id="stat-total" class="stat-value">—</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card accent-green">
+          <div class="stat-icon text-success"><i class="bi bi-graph-up-arrow"></i></div>
+          <div class="stat-label">Net Pips P/L</div>
+          <div id="stat-pips" class="stat-value">—</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card accent-purple">
+          <div class="stat-icon" style="background:var(--pur-d);color:var(--pur)"><i class="bi bi-percent"></i></div>
+          <div class="stat-label">Win Rate</div>
+          <div id="stat-winrate" class="stat-value">—</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card accent-amber">
+          <div class="stat-icon text-warning"><i class="bi bi-bar-chart"></i></div>
+          <div class="stat-label">Mean Pips / Signal</div>
+          <div id="stat-mean" class="stat-value">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: SL & Recovery -->
+    <div class="sl-section mt-3">
+      <div class="sl-section-title"><i class="bi bi-shield-exclamation me-1"></i>SL &amp; Recovery Analysis</div>
+      <div class="row g-3">
+        <div class="col">
+          <div class="stat-card accent-red">
+            <div class="stat-icon text-danger"><i class="bi bi-x-circle"></i></div>
+            <div class="stat-label">SL Hits</div>
+            <div id="stat-sl-hits" class="stat-value text-danger">—</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="stat-card accent-red">
+            <div class="stat-icon text-danger"><i class="bi bi-slash-circle"></i></div>
+            <div class="stat-label">SL Hit Rate</div>
+            <div id="stat-sl-rate" class="stat-value text-danger">—</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="stat-card accent-red">
+            <div class="stat-icon text-danger"><i class="bi bi-arrow-repeat"></i></div>
+            <div class="stat-label">Max Consec. SL</div>
+            <div id="stat-sl-streak" class="stat-value text-danger">—</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="stat-card accent-green">
+            <div class="stat-icon text-success"><i class="bi bi-speedometer2"></i></div>
+            <div class="stat-label">Profit Factor</div>
+            <div id="stat-pf" class="stat-value">—</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="stat-card accent-amber">
+            <div class="stat-icon text-warning"><i class="bi bi-arrow-counterclockwise"></i></div>
+            <div class="stat-label">Wins to Recover 1 SL</div>
+            <div id="stat-recover" class="stat-value">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Pre-TP1 DD -->
+    <div id="dd-section" class="sl-section mt-3 d-none">
+      <div class="sl-section-title">
+        <i class="bi bi-arrow-down-circle me-1"></i>PRE-TP1 DRAWDOWN
+        <span id="dd-trade-count" class="ms-2 fw-normal text-muted" style="font-size:.78rem"></span>
+      </div>
+      <div class="row g-3">
+        <div class="col">
+          <div class="stat-card accent-amber">
+            <div class="stat-icon text-warning"><i class="bi bi-arrow-down"></i></div>
+            <div class="stat-label">Avg DD (pips)</div>
+            <div id="stat-dd-avg" class="stat-value">—</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="stat-card accent-red">
+            <div class="stat-icon text-danger"><i class="bi bi-arrow-down-circle"></i></div>
+            <div class="stat-label">Max DD (pips)</div>
+            <div id="stat-dd-max" class="stat-value text-danger">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 4: Charts -->
+    <div class="row g-3 mt-1">
+      <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+          <h6 class="card-title"><i class="bi bi-graph-up me-1"></i>Equity Curve <small class="fw-normal">(cumulative pips)</small></h6>
+          <div style="position:relative;width:100%;height:220px;display:block;min-width:0">
+            <canvas id="equity-chart" style="display:block;width:100%!important"></canvas>
+          </div>
+        </div></div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+          <h6 class="card-title"><i class="bi bi-pie-chart me-1"></i>Outcome Breakdown</h6>
+          <div style="position:relative;width:100%;height:220px;display:block;min-width:0">
+            <canvas id="status-chart" style="display:block;width:100%!important"></canvas>
+          </div>
+          <div id="status-legend" class="d-flex flex-wrap gap-2 mt-2 justify-content-center" style="font-size:.78rem"></div>
+          <div id="status-counts" class="d-flex flex-wrap gap-2 mt-1 justify-content-center" style="font-size:.72rem;color:#6c757d"></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Row 5: By Symbol + Best/Worst -->
+    <div class="row g-3 mt-1">
+      <div class="col-md-7">
+        <div class="card"><div class="card-body">
+          <h6 class="card-title"><i class="bi bi-table me-1"></i>By Symbol</h6>
+          <table class="table table-sm table-hover mb-0" id="dash-by-symbol">
+            <thead><tr>
+              <th>Symbol</th><th class="text-end">N</th>
+              <th class="text-end">Net Pips</th><th class="text-end">Avg/sig</th>
+              <th class="text-end">SL Hits</th><th class="text-end">SL%</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="col-md-5">
+        <div class="card h-100"><div class="card-body">
+          <h6 class="card-title"><i class="bi bi-trophy me-1"></i>Best / Worst Trade</h6>
+          <div class="row text-center mt-2">
+            <div class="col-6">
+              <div class="text-muted small mb-1">Best</div>
+              <div id="stat-best" class="fs-3 fw-bold text-success">—</div>
+              <div class="text-muted" style="font-size:.72rem">pips</div>
+            </div>
+            <div class="col-6">
+              <div class="text-muted small mb-1">Worst</div>
+              <div id="stat-worst" class="fs-3 fw-bold text-danger">—</div>
+              <div class="text-muted" style="font-size:.72rem">pips</div>
+            </div>
+          </div>
+          <hr class="my-2">
+          <div class="text-muted small">Last finished run</div>
+          <div id="stat-last-run" class="small fw-semibold">—</div>
+        </div></div>
+      </div>
+    </div>
+  </div><!-- /dash-content -->
+</div><!-- /tab-dashboard -->
+
+<!-- ══════════════════════════════════ LOGIN ═════════════════════════════════ -->
+<div class="tab-pane fade" id="tab-login">
+  <div class="row justify-content-center" style="font-family: Poppins">
+    <div class="col-md-5">
+
+      <div id="auth-status-bar" class="alert alert-secondary small py-2 mb-3 d-flex justify-content-between align-items-center">
+        <span id="auth-status-text">Checking session…</span>
+        <span id="auth-status-badge" class="badge bg-secondary">—</span>
+      </div>
+
+      <!-- Step 1: Phone -->
+      <div id="auth-pane-phone" class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h6 class="mb-2 fw-bold" style="font-size:.9rem"><i class="bi bi-phone me-1"></i>Step 1 — Enter Phone Number</h6>
+          <p class="small text-muted">Uses api_id / api_hash from Config tab. Telegram sends a code to your app or SMS.</p>
+          <div class="mb-3">
+            <label class="form-label">Phone number <span class="text-muted">(with country code)</span></label>
+            <input id="auth-phone" type="tel" class="form-control" placeholder="+447911123456">
+          </div>
+          <div id="auth-send-error" class="alert alert-danger small py-2 d-none"></div>
+          <button id="btn-auth-send" class="btn btn-primary w-100" onclick="authSendCode()">
+            <span id="spin-auth-send" class="spinner-border spinner-border-sm me-1 d-none"></span>
+            <i class="bi bi-send" id="icon-auth-send"></i> Send Code
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: OTP -->
+      <div id="auth-pane-otp" class="card shadow-sm mb-3 d-none">
+        <div class="card-body">
+          <h6 class="mb-2 fw-bold" style="font-size:.9rem"><i class="bi bi-shield-check me-1"></i>Step 2 — Enter OTP</h6>
+          <div class="alert alert-info small py-2">Code sent to <strong id="auth-otp-phone"></strong>. Check Telegram app or SMS.</div>
+          <div class="mb-3">
+            <label class="form-label">5-digit code</label>
+            <input id="auth-otp" type="text" class="form-control form-control-lg text-center fw-bold"
+                   maxlength="5" placeholder="_ _ _ _ _" style="letter-spacing:.4em">
+          </div>
+          <div id="auth-otp-error" class="alert alert-danger small py-2 d-none"></div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="authShowPane('phone')"><i class="bi bi-arrow-left"></i> Back</button>
+            <button class="btn btn-primary btn-sm flex-grow-1" onclick="authVerifyCode()">
+              <span id="spin-auth-otp" class="spinner-border spinner-border-sm me-1 d-none"></span>
+              <i class="bi bi-check2" id="icon-auth-otp"></i> Verify Code
+            </button>
+          </div>
+          <div class="text-center mt-2">
+            <button class="btn btn-link btn-sm text-muted" onclick="authSendCode(true)">Resend code</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: 2FA -->
+      <div id="auth-pane-2fa" class="card shadow-sm mb-3 d-none">
+        <div class="card-body">
+          <h6 class="mb-2 fw-bold" style="font-size:.9rem"><i class="bi bi-lock me-1"></i>Step 3 — Two-Factor Password</h6>
+          <p class="small text-muted">Your account has 2FA. Enter your Telegram cloud password.</p>
+          <div class="mb-3">
+            <label class="form-label">Cloud password</label>
+            <input id="auth-2fa" type="password" class="form-control" placeholder="Your 2FA password">
+          </div>
+          <div id="auth-2fa-error" class="alert alert-danger small py-2 d-none"></div>
+          <button class="btn btn-primary w-100" onclick="authVerify2FA()">
+            <span id="spin-auth-2fa" class="spinner-border spinner-border-sm me-1 d-none"></span>
+            Confirm Password
+          </button>
+        </div>
+      </div>
+
+      <!-- Done -->
+      <div id="auth-pane-done" class="card shadow-sm mb-3 border-success d-none">
+        <div class="card-body text-center">
+          <div class="display-4 mb-2">✅</div>
+          <h5 class="fw-bold" style="color:var(--g)">Logged In!</h5>
+          <p class="text-muted small mb-1">Session saved. Channels are now accessible.</p>
+          <hr>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="text-start">
+              <div class="small text-muted">Logged in as</div>
+              <div class="fw-bold" id="auth-logged-user">—</div>
+            </div>
+            <span class="badge bg-success">● Active</span>
+          </div>
+          <button class="btn btn-outline-danger btn-sm w-100 mt-2" onclick="authLogout()">
+            <i class="bi bi-box-arrow-right"></i> Logout &amp; Delete Session
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- /tab-login -->
+
+</div><!-- /tab-content -->
+</div><!-- /fn-main -->
+
+<!-- ═══════════════════ CHANNEL BROWSER MODAL ═══════════════════ -->
+<div class="modal fade" id="channelBrowserModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-telegram me-2"></i>Joined Channels &amp; Groups</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div id="channel-browser-loading" class="text-center p-4">
+          <span class="spinner-border text-primary me-2"></span> Loading channels…
+        </div>
+        <div id="channel-browser-error" class="alert alert-danger m-3 d-none"></div>
+        <div id="channel-browser-list" class="d-none">
+          <div class="px-3 pt-2 pb-1 border-bottom">
+            <input type="text" id="channel-search" class="form-control form-control-sm" placeholder="Search channel name…">
+          </div>
+          <div style="max-height:400px;overflow-y:auto">
+            <table class="table table-sm table-hover mb-0" id="channel-table">
+              <thead><tr><th>Channel / Group</th><th>Username</th><th>ID</th><th></th></tr></thead>
+              <tbody id="channel-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <small class="text-muted me-auto">Click "+ Add" to add to your channels config</small>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SYMBOL PICKER DROPDOWN ══════════════════ -->
+<div id="sym-picker-dropdown" class="sym-picker-dropdown d-none">
+  <input id="sym-picker-search" type="text" class="form-control form-control-sm"
+         placeholder="Search — type &quot;gold&quot;, &quot;nas&quot;, &quot;eur&quot;…" autocomplete="off">
+  <div id="sym-picker-list" class="sym-picker-list"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  // In production this is served by your Python backend as /static/app.js
+  // Load it if available; ignore gracefully in standalone preview
+  (function(){
+    var s = document.createElement('script');
+    s.src = '/static/app.js';
+    s.onerror = function(){
+      console.info('[tg_backtester] /static/app.js not found — run the Python backend to enable full functionality.');
+    };
+    document.body.appendChild(s);
+  })();
+</script>
+</body>
+</html>
